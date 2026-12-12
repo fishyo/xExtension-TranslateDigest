@@ -60,6 +60,12 @@ class TranslateDigestExtension extends Minz_Extension {
         }
 
         if (Minz_Request::isPost()) {
+            if (!FreshRSS_Auth::checkCsrf(Minz_Request::param('_csrf'))) {
+                Logger::warning('Configure action: CSRF validation failed');
+                $this->view['error'] = 'CSRF validation failed. Please refresh the page and try again.';
+                $this->view['token_stats'] = TokenCounter::getStats();
+                return;
+            }
             Logger::info('Configure action: POST request received');
 
             $translateService = Minz_Request::param('TranslateDefaultService', 'google');
@@ -407,6 +413,12 @@ class TranslateDigestExtension extends Minz_Extension {
 
     public function handleResetStatsAction() {
         header('Content-Type: application/json; charset=utf-8');
+
+        if (!FreshRSS_Auth::checkCsrf(Minz_Request::param('_csrf'))) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'CSRF 校验失败']);
+            return;
+        }
         
         try {
             TokenCounter::resetAllStats();

@@ -47,6 +47,10 @@ abstract class AbstractProvider implements ITranslationProvider {
                 'header' => $this->getHeaders(),
                 'content' => $json,
                 'timeout' => $timeout
+            ],
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true
             ]
         ];
         
