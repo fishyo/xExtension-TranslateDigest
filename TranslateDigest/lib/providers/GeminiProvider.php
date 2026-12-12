@@ -138,6 +138,10 @@ class GeminiProvider extends AbstractProvider {
                 'header' => implode("\r\n", $this->getHeaders()),
                 'content' => $json,
                 'timeout' => $timeout
+            ],
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true
             ]
         ];
         

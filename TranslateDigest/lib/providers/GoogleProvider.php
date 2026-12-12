@@ -13,7 +13,16 @@ class GoogleProvider implements ITranslationProvider {
             'q' => $text,
         ]);
         $url = $this->baseUrl . '?' . $queryParams;
-        $options = [ 'http' => [ 'method' => 'GET', 'timeout' => 5 ] ];
+        $options = [
+            'http' => [
+                'method' => 'GET',
+                'timeout' => 5
+            ],
+            'ssl' => [
+                'verify_peer' => true,
+                'verify_peer_name' => true
+            ]
+        ];
         $context = stream_context_create($options);
         try {
             $result = @file_get_contents($url, false, $context);

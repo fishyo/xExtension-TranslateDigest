@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: PHP syntax check (php -l)
+        run: |
+          find TranslateDigest -type f \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 -n1 php -l
+
+      - name: Validate metadata.json and security invariants
+        run: |
+          php -r '
+            $meta = json_decode(file_get_contents("TranslateDigest/metadata.json"), true);
+            if (!is_array($meta) || empty($meta["name"])) {
+              fwrite(STDERR, "Invalid metadata.json\n");
+              exit(1);
+            }
+            $ext = file_get_contents("TranslateDigest/extension.php");
+            if (substr_count($ext, "FreshRSS_Auth::checkCsrf") < 3) {
+              fwrite(STDERR, "Missing expected FreshRSS_Auth::checkCsrf guards in extension.php\n");
+              exit(1);
+            }
+            foreach (glob("TranslateDigest/lib/providers/*.php") as $f) {
+              $src = file_get_contents($f);
+              if (preg_match("/verify_peer\s*=>\s*false/i", $src)) {
+                fwrite(STDERR, "TLS verification disabled in $f\n");
+                exit(1);
+              }
+            }
+            echo "All static security and metadata checks passed.\n";
+          '
